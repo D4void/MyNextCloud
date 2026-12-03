@@ -15,8 +15,8 @@ services:
   nc-db:
     image: mariadb:${MARIA_TAG}
     container_name: nc-db
-    cpus: 1.0
-    mem_limit: 2g
+    cpus: ${NC_DB_CPUS:-1.0}
+    mem_limit: ${NC_DB_MEM_LIMIT:-2g}
     depends_on:
       - traefik
     restart: unless-stopped
@@ -38,8 +38,8 @@ services:
   nc-redis:
     image: redis:${REDIS_TAG}
     container_name: nc-redis
-    cpus: 0.25
-    mem_limit: 512m
+    cpus: ${NC_REDIS_CPUS:-0.25}
+    mem_limit: ${NC_REDIS_MEM_LIMIT:-512m}
     depends_on:
       - traefik
     restart: unless-stopped
@@ -52,8 +52,8 @@ services:
   nc-collabora:
     image: collabora/code:${CODE_TAG}
     container_name: nc-collabora
-    cpus: 2.0
-    mem_limit: 3g
+    cpus: ${NC_COLLABORA_CPUS:-2.0}
+    mem_limit: ${NC_COLLABORA_MEM_LIMIT:-3g}
     depends_on:
       - traefik
     restart: unless-stopped
@@ -117,8 +117,8 @@ services:
   nc-nextcloud:
     image: d4void/nextcloud:${NEXTCLOUD_TAG}
     container_name: nc-nextcloud
-    cpus: 2.0
-    mem_limit: 3g    
+    cpus: ${NC_NEXTCLOUD_CPUS:-2.0}
+    mem_limit: ${NC_NEXTCLOUD_MEM_LIMIT:-3g}
     depends_on:
       traefik:
         condition: service_started
@@ -165,8 +165,8 @@ services:
   nc-cron:
     image: d4void/nextcloud:${NEXTCLOUD_TAG}
     container_name: nc-cron
-    cpus: 0.5
-    mem_limit: 1g
+    cpus: ${NC_CRON_CPUS:-0.5}
+    mem_limit: ${NC_CRON_MEM_LIMIT:-1g}
     depends_on:
       - traefik
       - nc-db
