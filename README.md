@@ -325,11 +325,11 @@ ${NC_VOL}/
 
 Configured for standalone Docker Compose (convert to `deploy.resources` for Swarm):
 
-- nc-nextcloud: 0.7 CPU, 3GB RAM
-- nc-cron: 0.7 CPU, 3GB RAM  
-- nc-db: 0.7 CPU, 3GB RAM
+- nc-nextcloud: 2 CPU, 3GB RAM
+- nc-cron: 0.5 CPU, 1GB RAM
+- nc-db: 1 CPU, 2GB RAM
 - nc-redis: 0.25 CPU, 512MB RAM
-- nc-collabora: 0.5 CPU, 1GB RAM
+- nc-collabora: 2 CPU, 3GB RAM
 
 Edit cpus and mem_limit in `docker-compose.yml`
 
