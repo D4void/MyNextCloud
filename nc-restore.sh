@@ -22,8 +22,15 @@ DUMP_PATH=$1
 DUMP_FILE=$(basename "$DUMP_PATH")
 
 echo "Stop Nextcloud"
-docker stop nc-cron
-docker stop nc-nextcloud
+NC_CRON_WAS_RUNNING=false
+NC_NEXTCLOUD_WAS_RUNNING=false
+for container in nc-cron nc-nextcloud; do
+    if [[ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" == true ]]; then
+        docker stop "$container"
+        [[ "$container" == nc-cron ]] && NC_CRON_WAS_RUNNING=true
+        [[ "$container" == nc-nextcloud ]] && NC_NEXTCLOUD_WAS_RUNNING=true
+    fi
+done
 
 if [[ -f "$1" ]]; then
     read -p "Are you sure you want to restore ${MARIADB_DATABASE} with dump ${DUMP_PATH} ? " -n 1 -r
@@ -90,11 +97,14 @@ else
     exit 1
 fi
 
-echo "Start Nextcloud"
-docker start nc-nextcloud
-docker start nc-cron
-
-echo "End Nextcloud maintenance"
-docker exec nc-nextcloud php occ maintenance:mode --off
+if [[ "$NC_NEXTCLOUD_WAS_RUNNING" == true ]]; then
+    echo "Start Nextcloud"
+    docker start nc-nextcloud
+    echo "End Nextcloud maintenance"
+    docker exec nc-nextcloud php occ maintenance:mode --off
+fi
+if [[ "$NC_CRON_WAS_RUNNING" == true ]]; then
+    docker start nc-cron
+fi
 
 echo "Restore success. End."

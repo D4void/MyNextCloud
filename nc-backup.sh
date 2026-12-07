@@ -68,8 +68,8 @@ if [[ $? -ne 0 ]]; then
 fi
 
 # Plakar snapshot Nextcloud data, config, custom_apps and mariadb dump
-__log "Make a Plakar snapshot Nextcloud data and mariadb dump to ${REPONAME}"
-$PLAKAR ${OPTS:-} ${REPONAME} ${BKP_DIR}/${TEMPDIR} ${NC_VOL}/data ${NC_VOL}/config ${NC_VOL}/custom_apps
+__log "Make a Plakar snapshot Nextcloud data and mariadb dump to ${REPONAME}. Preview will be ignored as we can have a large number of preview files"
+$PLAKAR ${OPTS:-} -ignore '**/appdata_*/preview/' ${REPONAME} ${BKP_DIR}/${TEMPDIR} ${NC_VOL}/data ${NC_VOL}/config ${NC_VOL}/custom_apps
 rm -rf ${BKP_DIR}/${TEMPDIR}/*.dump
 
 __log "End Nextcloud maintenance"
