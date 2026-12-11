@@ -241,6 +241,29 @@ Or limit the concurrency and image size:
 
 [Check Nextcloud documentation](https://docs.nextcloud.com/server/latest/admin_manual/configuration_server/config_sample_php_parameters.html#enable-previews)
 
+#### Imaginary service
+
+The Compose stack includes `nextcloud/aio-imaginary`, an Imaginary build maintained by Nextcloud AIO. It returns preview dimensions (`-return-size`) and limits source images to 222.2 megapixels. The service is only reachable by Nextcloud on the internal `MyNCnet` network; it has no published host port.
+
+Configure the Nextcloud URL:
+
+```bash
+./occ.sh config:system:set preview_imaginary_url --value="http://nc-imaginary:9000"
+```
+
+Then add `OC\Preview\Imaginary` to the existing `enabledPreviewProviders` array in `config/config.php`:
+
+```php
+'enabledPreviewProviders' => [
+    // Keep any providers already configured here.
+    'OC\\Preview\\Imaginary',
+],
+```
+
+If the setting is not already present, defining it replaces Nextcloud's default provider list, so include the providers you need as well as Imaginary.
+
+On an i5-13500T (14 cores / 20 threads) with 16 GB of RAM, the defaults of 1 CPU and 1 GB RAM are a conservative starting point. The CPU limit is also passed to Imaginary to cap its internal CPU usage. Adjust `NC_IMAGINARY_CPUS` (whole cores) and `NC_IMAGINARY_MEM_LIMIT` in `.env` if needed. The existing Compose limits plus Imaginary total up to 6.75 CPUs and 10.5 GB RAM; they are ceilings, not reservations, leaving headroom for the host and other workloads.
+
 By default, Docker uses all available resources. See the [Resource Limits](#resource-limits) section to configure CPU and memory limits.
 
 
@@ -289,11 +312,12 @@ Two-step restoration process:
 | nc-cron | d4void/nextcloud:33.0.3-apache | Background jobs | - |
 | nc-db | mariadb:11.4-noble | Database with binlog | 3306 |
 | nc-redis | redis:8.6-alpine | Cache | 6379 |
+| nc-imaginary | nextcloud/aio-imaginary | Image preview generation | 9000 (internal) |
 | nc-collabora | collabora/code:25.04.9.4.1 | Collabora Online | 9980 |
 
 ### Networks
 
-- **MyNCnet** (internal): Service-to-service communication
+- **MyNCnet** (internal): Service-to-service communication, including Imaginary preview requests
 - **MyTraefikNet** (external): Traefik reverse proxy connection
 
 ### Volumes
@@ -330,8 +354,9 @@ Configured for standalone Docker Compose (convert to `deploy.resources` for Swar
 - nc-db: 1 CPU, 2GB RAM
 - nc-redis: 0.25 CPU, 512MB RAM
 - nc-collabora: 2 CPU, 3GB RAM
+- nc-imaginary: 1 CPU, 1GB RAM
 
-Edit cpus and mem_limit in `docker-compose.yml`
+Edit resource limits in `.env` (copied from `env.example`). Imaginary's CPU setting must be a whole number because it also configures Imaginary's internal CPU count.
 
 ### Network Configuration
 
