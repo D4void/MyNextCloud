@@ -48,6 +48,16 @@ services:
       - ncnet
     volumes:
       - nc_redis_data:/data
+
+  nc-imaginary:
+    image: nextcloud/aio-imaginary:${AIO_IMAGINARY_TAG:-20261202_125732}
+    container_name: nc-imaginary
+    cpus: ${NC_IMAGINARY_CPUS:-1}
+    mem_limit: ${NC_IMAGINARY_MEM_LIMIT:-1g}
+    command: ["-cpus", "${NC_IMAGINARY_CPUS:-1}"]
+    restart: unless-stopped
+    networks:
+      - ncnet
   
   nc-collabora:
     image: collabora/code:${CODE_TAG}
@@ -126,6 +136,8 @@ services:
         condition: service_started
       nc-redis:
         condition: service_started
+      nc-imaginary:
+        condition: service_healthy
       nc-collabora:
         condition: service_started
     restart: unless-stopped
@@ -171,6 +183,7 @@ services:
       - traefik
       - nc-db
       - nc-redis
+      - nc-imaginary
       - nc-nextcloud
     restart: unless-stopped
     networks:
